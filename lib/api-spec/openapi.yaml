@@ -3,13 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GhostHub API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: council
+    description: AI Council operations
+  - name: patch
+    description: Phantom Patch operations
+  - name: diff
+    description: Spectral Diff operations
+  - name: release
+    description: Anchor Lock release operations
+  - name: settings
+    description: Council settings
+  - name: memory
+    description: Ghost Memory persistence
 paths:
   /healthz:
     get:
@@ -24,6 +36,241 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /council/health:
+    get:
+      operationId: getCouncilHealth
+      tags: [council]
+      summary: Get AI council health status
+      description: Returns health status of all AI council members
+      responses:
+        "200":
+          description: Council health statuses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouncilHealth"
+
+  /patch/normalize:
+    post:
+      operationId: normalizeError
+      tags: [patch]
+      summary: Normalize and analyze an error log
+      description: Takes raw error/log text and returns normalized analysis with patch suggestions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorInput"
+      responses:
+        "200":
+          description: Normalized error analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatchResult"
+        "400":
+          description: Bad request
+
+  /diff/process:
+    post:
+      operationId: processDiff
+      tags: [diff]
+      summary: Process a git diff into narrative outputs
+      description: Converts a git diff or technical change into three narrative formats
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiffInput"
+      responses:
+        "200":
+          description: Processed diff narratives
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiffResult"
+        "400":
+          description: Bad request
+
+  /release/checklist:
+    get:
+      operationId: getReleaseChecklist
+      tags: [release]
+      summary: Get release readiness checklist
+      description: Returns the current release checklist and readiness status
+      responses:
+        "200":
+          description: Release checklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseChecklist"
+
+  /release/notes:
+    post:
+      operationId: generateReleaseNotes
+      tags: [release]
+      summary: Generate semantic release notes
+      description: Generates structured release notes from a diff or description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReleaseNotesInput"
+      responses:
+        "200":
+          description: Generated release notes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseNotes"
+
+  /release/lock:
+    post:
+      operationId: lockWorkspace
+      tags: [release]
+      summary: Lock workspace for release
+      description: Marks the workspace as locked at a stable release state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LockInput"
+      responses:
+        "200":
+          description: Lock confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LockResult"
+
+  /settings/keys:
+    get:
+      operationId: getApiKeys
+      tags: [settings]
+      summary: Get API key configuration (masked)
+      description: Returns which API keys are configured, never the key values
+      responses:
+        "200":
+          description: API key status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyStatus"
+
+  /settings/keys/{provider}:
+    put:
+      operationId: setApiKey
+      tags: [settings]
+      summary: Set or update an API key
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [gemini, groq, sambanova]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiKeyInput"
+      responses:
+        "200":
+          description: Key saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyStatus"
+    delete:
+      operationId: clearApiKey
+      tags: [settings]
+      summary: Clear an API key
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [gemini, groq, sambanova]
+      responses:
+        "200":
+          description: Key cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyStatus"
+
+  /memory:
+    get:
+      operationId: getMemory
+      tags: [memory]
+      summary: Get Ghost Memory state
+      description: Returns all persisted memory items
+      responses:
+        "200":
+          description: Memory state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryState"
+    post:
+      operationId: saveMemory
+      tags: [memory]
+      summary: Save a memory item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryInput"
+      responses:
+        "200":
+          description: Memory saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryItem"
+
+  /memory/{id}:
+    delete:
+      operationId: deleteMemory
+      tags: [memory]
+      summary: Delete a memory item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [council]
+      summary: Get dashboard summary
+      description: Overview stats for the dashboard
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +281,355 @@ components:
       required:
         - status
 
+    CouncilMemberStatus:
+      type: object
+      properties:
+        name:
+          type: string
+        provider:
+          type: string
+        status:
+          type: string
+          enum: [healthy, degraded, rate-limited, offline, unconfigured]
+        latencyMs:
+          type: ["integer", "null"]
+        lastChecked:
+          type: string
+      required:
+        - name
+        - provider
+        - status
+        - lastChecked
+
+    CouncilHealth:
+      type: object
+      properties:
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/CouncilMemberStatus"
+        overallStatus:
+          type: string
+          enum: [healthy, degraded, offline]
+        checkedAt:
+          type: string
+      required:
+        - members
+        - overallStatus
+        - checkedAt
+
+    ErrorInput:
+      type: object
+      properties:
+        rawLog:
+          type: string
+        context:
+          type: ["string", "null"]
+        sessionId:
+          type: ["string", "null"]
+      required:
+        - rawLog
+
+    PatchResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        normalizedSummary:
+          type: string
+        errorType:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        likelyCause:
+          type: string
+        patchSuggestions:
+          type: array
+          items:
+            type: string
+        affectedFiles:
+          type: array
+          items:
+            type: string
+        confidence:
+          type: number
+        processedAt:
+          type: string
+      required:
+        - sessionId
+        - normalizedSummary
+        - errorType
+        - severity
+        - likelyCause
+        - patchSuggestions
+        - affectedFiles
+        - confidence
+        - processedAt
+
+    DiffInput:
+      type: object
+      properties:
+        diffText:
+          type: string
+        tone:
+          type: ["string", "null"]
+          enum: [technical, casual, hype, null]
+        context:
+          type: ["string", "null"]
+      required:
+        - diffText
+
+    DiffResult:
+      type: object
+      properties:
+        technical:
+          type: string
+        casual:
+          type: string
+        hype:
+          type: string
+        summary:
+          type: string
+        filesChanged:
+          type: integer
+        linesAdded:
+          type: integer
+        linesRemoved:
+          type: integer
+        processedAt:
+          type: string
+      required:
+        - technical
+        - casual
+        - hype
+        - summary
+        - filesChanged
+        - linesAdded
+        - linesRemoved
+        - processedAt
+
+    ChecklistItem:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        checked:
+          type: boolean
+        category:
+          type: string
+      required:
+        - id
+        - label
+        - checked
+        - category
+
+    ReleaseChecklist:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChecklistItem"
+        readinessScore:
+          type: number
+        isReady:
+          type: boolean
+        lastStableVersion:
+          type: ["string", "null"]
+      required:
+        - items
+        - readinessScore
+        - isReady
+
+    ReleaseNotesInput:
+      type: object
+      properties:
+        diffText:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        version:
+          type: ["string", "null"]
+      required: []
+
+    ReleaseNotes:
+      type: object
+      properties:
+        version:
+          type: string
+        summary:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        fixes:
+          type: array
+          items:
+            type: string
+        breaking:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+      required:
+        - version
+        - summary
+        - features
+        - fixes
+        - breaking
+        - generatedAt
+
+    LockInput:
+      type: object
+      properties:
+        version:
+          type: string
+        notes:
+          type: ["string", "null"]
+      required:
+        - version
+
+    LockResult:
+      type: object
+      properties:
+        locked:
+          type: boolean
+        version:
+          type: string
+        lockedAt:
+          type: string
+        marker:
+          type: string
+      required:
+        - locked
+        - version
+        - lockedAt
+        - marker
+
+    ApiKeyStatus:
+      type: object
+      properties:
+        gemini:
+          type: boolean
+        groq:
+          type: boolean
+        sambanova:
+          type: boolean
+      required:
+        - gemini
+        - groq
+        - sambanova
+
+    ApiKeyInput:
+      type: object
+      properties:
+        key:
+          type: string
+      required:
+        - key
+
+    MemoryItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [log, diff, patch, lock, preference]
+        content:
+          type: string
+        metadata:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - type
+        - content
+        - createdAt
+
+    MemoryInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [log, diff, patch, lock, preference]
+        content:
+          type: string
+        metadata:
+          type: ["string", "null"]
+      required:
+        - type
+        - content
+
+    MemoryState:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemoryItem"
+        preferredDiffTone:
+          type: ["string", "null"]
+        lastStableMarker:
+          type: ["string", "null"]
+      required:
+        - items
+
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        id:
+          type: string
+      required:
+        - deleted
+        - id
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalPatchSessions:
+          type: integer
+        totalDiffProcessed:
+          type: integer
+        totalMemoryItems:
+          type: integer
+        councilStatus:
+          type: string
+          enum: [healthy, degraded, offline]
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+        lastLockVersion:
+          type: ["string", "null"]
+      required:
+        - totalPatchSessions
+        - totalDiffProcessed
+        - totalMemoryItems
+        - councilStatus
+        - recentActivity
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        timestamp:
+          type: string
+      required:
+        - id
+        - type
+        - description
+        - timestamp
