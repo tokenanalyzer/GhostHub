@@ -103,6 +103,30 @@ export const GetReleaseChecklistResponse = zod.object({
 
 
 /**
+ * @summary Toggle a release checklist item
+ */
+export const ToggleChecklistItemParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const ToggleChecklistItemBody = zod.object({
+  "checked": zod.boolean()
+})
+
+export const ToggleChecklistItemResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "checked": zod.boolean(),
+  "category": zod.string()
+})),
+  "readinessScore": zod.number(),
+  "isReady": zod.boolean(),
+  "lastStableVersion": zod.string().nullish()
+})
+
+
+/**
  * Generates structured release notes from a diff or description
  * @summary Generate semantic release notes
  */

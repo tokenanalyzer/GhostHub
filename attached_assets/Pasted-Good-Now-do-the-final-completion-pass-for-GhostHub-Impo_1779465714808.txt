@@ -1,0 +1,74 @@
+Good. Now do the final completion pass for GhostHub.
+
+Important:
+- Treat GhostHub as the main app
+- This is the final upgrade pass
+- Do not rebuild from scratch
+- Do not replace the current working structure
+- Do not make unnecessary architecture changes
+- Keep the app runnable in Replit at all times
+
+Final command:
+Turn the current GhostHub project into a clean, polished, stable, near-final usable version.
+
+Required in this final pass:
+
+1. Branding finalization
+- keep using the official logo file: logo.PNG
+- use/support path: public/assets/branding/logo.PNG
+- make sure branding appears correctly in header, sidebar, About page, and app/PWA icon flow where practical
+- do not redesign or replace the logo
+
+2. Workflow completion
+- make sure Phantom Patch works end-to-end
+- make sure Spectral Diff works end-to-end
+- keep Groq + Gemini + SambaNova routing
+- keep OpenClaw internal Gemini-only mode
+- keep local fallback working when keys are missing or providers fail
+
+3. UX polish
+- polish result cards
+- polish spacing, hierarchy, labels, and empty states
+- keep provider chips, confidence bar, copy buttons, and routing labels clean
+- improve mobile usability
+- remove rough edges and obvious placeholder feeling
+- do not do a flashy redesign
+
+4. Stability
+- fix broken imports
+- fix bad file paths
+- fix edge-case crashes
+- fix any loading or error-state issues
+- keep missing-key warnings clear and correct
+- keep secret handling masked and safe
+
+5. About and product identity
+- make About page feel complete and intentional
+- keep GhostHub branding consistent
+- keep developer metadata where already relevant
+- do not clutter the UI
+
+6. Final QA
+Before stopping, verify:
+- app runs in Replit
+- no major build errors
+- Phantom Patch works
+- Spectral Diff works
+- fallback works
+- missing-key state works
+- logo path works
+- mobile layout is usable
+- current UI still feels clean
+
+7. Deliver properly
+When done:
+- give a short completion summary
+- list what is now working
+- list any real limitations still remaining
+- do not suggest random new features unless they are truly critical
+
+Most important rule:
+Do not stop at planning.
+Do not stop after small edits.
+Actually finish the current GhostHub app into a solid near-final version.
+Start now.

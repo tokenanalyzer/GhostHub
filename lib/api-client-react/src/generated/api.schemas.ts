@@ -215,6 +215,10 @@ export interface MemoryState {
   lastStableMarker?: string | null;
 }
 
+export interface ChecklistToggleInput {
+  checked: boolean;
+}
+
 export interface DeleteResult {
   deleted: boolean;
   id: string;

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { GenerateReleaseNotesBody, LockWorkspaceBody } from "@workspace/api-zod";
+import { GenerateReleaseNotesBody, LockWorkspaceBody, ChecklistToggleInput } from "@workspace/api-zod";
 import { readData, writeData } from "../lib/persistence.js";
 import { randomUUID } from "crypto";
 
@@ -32,21 +32,51 @@ const DEFAULT_CHECKLIST: ChecklistItem[] = [
   { id: "db-migrations-safe", label: "DB migrations are backward compatible", checked: false, category: "Safety" },
 ];
 
-router.get("/release/checklist", (req, res) => {
-  const stored = readData<{ items: ChecklistItem[]; lastLockVersion?: string }>("release_checklist", {
-    items: DEFAULT_CHECKLIST,
-  });
+function loadChecklist(): { items: ChecklistItem[]; lastLockVersion?: string } {
+  return readData("release_checklist", { items: DEFAULT_CHECKLIST });
+}
 
-  const items = stored.items || DEFAULT_CHECKLIST;
-  const checkedCount = items.filter((i) => i.checked).length;
-  const readinessScore = Math.round((checkedCount / items.length) * 100);
+function calcReadiness(items: ChecklistItem[]) {
+  const checked = items.filter((i) => i.checked).length;
+  return {
+    readinessScore: Math.round((checked / items.length) * 100),
+    isReady: checked / items.length >= 0.8,
+  };
+}
 
-  res.json({
-    items,
-    readinessScore,
-    isReady: readinessScore >= 80,
-    lastStableVersion: stored.lastLockVersion || null,
-  });
+router.get("/release/checklist", (_req, res) => {
+  const stored = loadChecklist();
+  const items = stored.items?.length ? stored.items : DEFAULT_CHECKLIST;
+  const { readinessScore, isReady } = calcReadiness(items);
+  res.json({ items, readinessScore, isReady, lastStableVersion: stored.lastLockVersion || null });
+});
+
+router.put("/release/checklist/:id", (req, res) => {
+  const { id } = req.params;
+  if (!id) {
+    res.status(400).json({ error: "Missing id" });
+    return;
+  }
+
+  const bodyParsed = ChecklistToggleInput.safeParse(req.body);
+  if (!bodyParsed.success) {
+    res.status(400).json({ error: "Invalid request body" });
+    return;
+  }
+
+  const stored = loadChecklist();
+  const items = stored.items?.length ? stored.items : DEFAULT_CHECKLIST;
+  const idx = items.findIndex((i) => i.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: "Item not found" });
+    return;
+  }
+
+  items[idx] = { ...items[idx], checked: bodyParsed.data.checked };
+  writeData("release_checklist", { ...stored, items });
+
+  const { readinessScore, isReady } = calcReadiness(items);
+  res.json({ items, readinessScore, isReady, lastStableVersion: stored.lastLockVersion || null });
 });
 
 router.post("/release/notes", (req, res) => {
@@ -57,7 +87,7 @@ router.post("/release/notes", (req, res) => {
   }
 
   const { version, diffText, description } = parsed.data;
-  const ver = version || `v1.${Math.floor(Math.random() * 10)}.${Math.floor(Math.random() * 100)}`;
+  const ver = version || `v1.${Math.floor(Math.random() * 9) + 1}.0`;
 
   const features: string[] = [];
   const fixes: string[] = [];
@@ -67,17 +97,16 @@ router.post("/release/notes", (req, res) => {
     const lines = diffText.split("\n");
     const addedFiles = lines.filter((l) => l.startsWith("+++ b/")).map((l) => l.replace("+++ b/", ""));
     if (addedFiles.length > 0) {
-      features.push(`Updated ${addedFiles.slice(0, 2).join(", ")}${addedFiles.length > 2 ? ` and ${addedFiles.length - 2} more files` : ""}`);
+      features.push(
+        `Updated ${addedFiles.slice(0, 2).join(", ")}${addedFiles.length > 2 ? ` and ${addedFiles.length - 2} more files` : ""}`
+      );
     }
     if (lines.some((l) => l.toLowerCase().includes("fix") || l.toLowerCase().includes("bug"))) {
       fixes.push("Addressed issues identified in previous session");
     }
   }
 
-  if (description) {
-    features.push(description);
-  }
-
+  if (description) features.push(description);
   if (features.length === 0) features.push("General improvements and maintenance");
   if (fixes.length === 0) fixes.push("Minor stability improvements");
 
@@ -98,20 +127,14 @@ router.post("/release/lock", (req, res) => {
     return;
   }
 
-  const { version, notes } = parsed.data;
+  const { version } = parsed.data;
   const marker = `LOCKED:${version}:${Date.now()}:${randomUUID().slice(0, 8)}`;
   const lockedAt = new Date().toISOString();
 
-  const existing = readData<{ items: ChecklistItem[] }>("release_checklist", { items: DEFAULT_CHECKLIST });
+  const existing = loadChecklist();
   writeData("release_checklist", { items: existing.items, lastLockVersion: version });
 
-  const lockResult: LockMarker = {
-    locked: true,
-    version,
-    lockedAt,
-    marker,
-  };
-
+  const lockResult: LockMarker = { locked: true, version, lockedAt, marker };
   writeData("last_lock", lockResult);
 
   res.json(lockResult);

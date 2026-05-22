@@ -109,6 +109,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReleaseChecklist"
 
+  /release/checklist/{id}:
+    put:
+      operationId: toggleChecklistItem
+      tags: [release]
+      summary: Toggle a release checklist item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChecklistToggleInput"
+      responses:
+        "200":
+          description: Updated checklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseChecklist"
+
   /release/notes:
     post:
       operationId: generateReleaseNotes
@@ -600,6 +625,14 @@ components:
           type: ["string", "null"]
       required:
         - items
+
+    ChecklistToggleInput:
+      type: object
+      properties:
+        checked:
+          type: boolean
+      required:
+        - checked
 
     DeleteResult:
       type: object

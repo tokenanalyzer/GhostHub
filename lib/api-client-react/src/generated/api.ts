@@ -22,6 +22,7 @@ import type {
 import type {
   ApiKeyInput,
   ApiKeyStatus,
+  ChecklistToggleInput,
   CouncilHealth,
   DashboardSummary,
   DeleteResult,
@@ -429,6 +430,78 @@ export function useGetReleaseChecklist<TData = Awaited<ReturnType<typeof getRele
 
 
 
+
+export const getToggleChecklistItemUrl = (id: string,) => {
+
+
+
+
+  return `/api/release/checklist/${id}`
+}
+
+/**
+ * @summary Toggle a release checklist item
+ */
+export const toggleChecklistItem = async (id: string,
+    checklistToggleInput: ChecklistToggleInput, options?: RequestInit): Promise<ReleaseChecklist> => {
+
+  return customFetch<ReleaseChecklist>(getToggleChecklistItemUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      checklistToggleInput,)
+  }
+);}
+
+
+
+
+export const getToggleChecklistItemMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleChecklistItem>>, TError,{id: string;data: BodyType<ChecklistToggleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof toggleChecklistItem>>, TError,{id: string;data: BodyType<ChecklistToggleInput>}, TContext> => {
+
+const mutationKey = ['toggleChecklistItem'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof toggleChecklistItem>>, {id: string;data: BodyType<ChecklistToggleInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  toggleChecklistItem(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ToggleChecklistItemMutationResult = NonNullable<Awaited<ReturnType<typeof toggleChecklistItem>>>
+    export type ToggleChecklistItemMutationBody = BodyType<ChecklistToggleInput>
+    export type ToggleChecklistItemMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Toggle a release checklist item
+ */
+export const useToggleChecklistItem = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleChecklistItem>>, TError,{id: string;data: BodyType<ChecklistToggleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof toggleChecklistItem>>,
+        TError,
+        {id: string;data: BodyType<ChecklistToggleInput>},
+        TContext
+      > => {
+      return useMutation(getToggleChecklistItemMutationOptions(options));
+    }
 
 export const getGenerateReleaseNotesUrl = () => {
 

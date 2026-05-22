@@ -10,6 +10,7 @@ export * from './activityItem';
 export * from './apiKeyInput';
 export * from './apiKeyStatus';
 export * from './checklistItem';
+export * from './checklistToggleInput';
 export * from './councilHealth';
 export * from './councilHealthOverallStatus';
 export * from './councilMemberStatus';
