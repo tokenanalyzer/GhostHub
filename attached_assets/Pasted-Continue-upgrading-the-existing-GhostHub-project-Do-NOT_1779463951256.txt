@@ -1,0 +1,129 @@
+Continue upgrading the existing GhostHub project. Do NOT rebuild it from scratch. Do NOT replace the current layout structure unless necessary. Extend the current working app only.
+
+Current priority:
+Complete branding, real AI routing, OpenClaw mode, UI polish, and testing in one pass.
+
+OFFICIAL BRANDING
+- The official logo is logo.PNG
+- Use/support this exact path:
+  public/assets/branding/logo.PNG
+- Treat it as the final current logo
+- Do not redesign it
+- Do not replace it
+- Do not generate a new logo
+- Preserve aspect ratio
+- Keep it crisp and premium
+- Integrate it into:
+  - top header
+  - sidebar/app branding area
+  - About page
+  - PWA/app icon metadata if practical
+
+REAL AI ROUTING
+Use saved keys from Council Settings.
+Supported keys:
+- Groq API Key
+- Gemini API Key
+- SambaNova API Key
+
+Rules:
+- never hardcode keys
+- never expose full keys in UI or logs
+- keep backend usage secure
+- if a key is missing, show a clean warning state
+- if a provider fails, gracefully fall back without crashing
+
+PHANTOM PATCH FLOW
+When user submits runtime errors/logs/compiler errors:
+1. normalize the raw input
+2. send first-pass isolation to Groq
+3. send deeper reasoning + repair strategy to Gemini
+4. send final audit/confidence scoring to SambaNova when available
+5. if one provider fails, continue with the next one when possible
+6. if all providers fail, use a clean local analysis fallback
+
+Return structured result:
+- normalized summary
+- likely cause
+- severity
+- suggested patch
+- confidence score
+- provider(s) used
+- fallback used or not
+
+SPECTRAL DIFF FLOW
+When user submits git diff / changes:
+- parse diff
+- generate 3 narrative outputs:
+  1. Deep Technical Thread
+  2. Casual Progress Update
+  3. High-Hype Launch Narrative
+
+Routing:
+- Gemini is the main generator
+- Groq is fallback or fast draft path
+- SambaNova can audit/review if available
+
+Each output should:
+- feel human
+- be sharp and useful
+- avoid cringe marketing language
+- have copy button support
+
+OPENCLOW MODE
+Add OpenClaw as an internal mode, not a separate provider key.
+Behavior:
+- OpenClaw is a Gemini-only orchestration mode
+- It can run Phantom Patch and Spectral Diff through a deeper multi-step Gemini reasoning chain
+- Use it when selected by user or when fallback intelligence is needed
+- No separate OpenClaw API key required
+- Clearly label when OpenClaw mode is being used
+
+UI UPGRADES
+Keep current layout structure, but improve result UX.
+Add:
+- “AI Powered” badge when real providers are used
+- “Local Fallback” badge when fallback path is used
+- provider chips showing exactly which providers/models were used
+- confidence bar with percentage on Phantom Patch results
+- routing label on relevant cards
+- copy button on each Spectral Diff narrative
+- cleaner loading state
+- better empty states
+- cleaner error states
+- mobile-friendly polish
+- premium but minimal visual refinement
+- no flashy redesign
+- no hacker neon theme
+- no layout breakage
+
+COUNCIL HEALTH
+- keep health cards for Groq, Gemini, SambaNova
+- do real verification when keys are present if practical
+- show healthy / degraded / rate-limited / offline
+- do not fake provider health
+
+SECURITY
+- keep secrets masked after save
+- do not return raw provider secrets anywhere
+- avoid verbose raw stack traces in user-facing UI
+- sanitize backend logs where needed
+
+TESTING AND COMPLETION
+Before stopping:
+1. verify app still runs in Replit
+2. verify Phantom Patch works end-to-end
+3. verify Spectral Diff works end-to-end
+4. verify missing-key handling works
+5. verify fallback behavior works
+6. verify logo path is wired correctly
+7. verify mobile layout is still usable
+8. fix obvious broken imports, bad paths, and UI issues
+
+DELIVERY RULE
+Do not stop after planning.
+Do not stop after partial code edits.
+Do not just describe what you would do.
+Actually implement the upgrade and keep going until GhostHub is meaningfully improved and runnable.
+When reporting progress, keep it short and practical.
+Start now.

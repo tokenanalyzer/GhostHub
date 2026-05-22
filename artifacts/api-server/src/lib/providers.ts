@@ -47,7 +47,6 @@ export async function callGroq(
     });
 
     if (!res.ok) {
-      const body = await res.text().catch(() => "");
       const status = res.status;
       const errMsg = status === 429 ? "rate_limited" : status === 401 ? "invalid_key" : "api_error";
       return { text: "", provider: "groq", success: false, error: errMsg };
@@ -86,7 +85,7 @@ export async function callGemini(
 
     if (!res.ok) {
       const status = res.status;
-      const errMsg = status === 429 ? "rate_limited" : status === 400 || status === 403 ? "invalid_key" : "api_error";
+      const errMsg = status === 429 ? "rate_limited" : (status === 400 || status === 403) ? "invalid_key" : "api_error";
       return { text: "", provider: "gemini", success: false, error: errMsg };
     }
 
@@ -142,7 +141,7 @@ export async function callSambaNova(
   }
 }
 
-// ─── Confidence scoring from SambaNova audit ──────────────────────────────────
+// ─── SambaNova confidence audit ───────────────────────────────────────────────
 
 export async function auditWithSambaNova(analysisText: string): Promise<{ confidence: number; used: boolean }> {
   const prompt = `You are a code analysis auditor. Rate the confidence of the following analysis on a scale from 0.0 to 1.0, where 1.0 means highly confident and actionable. Reply with ONLY a JSON object in this format: {"confidence": 0.85, "reasoning": "one sentence"}
@@ -164,4 +163,119 @@ ${analysisText.substring(0, 800)}`;
     // ignore parse errors
   }
   return { confidence: 0.75, used: false };
+}
+
+// ─── OpenClaw — internal Gemini-only multi-step orchestration ─────────────────
+// OpenClaw is NOT a separate provider. It is a reasoning mode that chains
+// multiple Gemini calls for deeper analysis. No extra API key required.
+
+export interface OpenClawPatchResult {
+  normalizedSummary: string;
+  errorType: string;
+  severity: "low" | "medium" | "high" | "critical";
+  likelyCause: string;
+  patchSuggestions: string[];
+  confidence: number;
+  success: boolean;
+}
+
+export async function openClawPatch(normalizedLog: string): Promise<OpenClawPatchResult | null> {
+  const keys = getKeys();
+  if (!keys.gemini) return null;
+
+  // Step 1: Classify and isolate
+  const step1System = `You are a diagnostic engineer. Your job is to classify an error log.
+Return ONLY JSON: {"errorType": "string", "severity": "low|medium|high|critical", "keySignals": ["signal1", "signal2"]}`;
+  const step1Result = await callGemini(step1System, `Classify this error:\n${normalizedLog.substring(0, 2000)}`);
+  if (!step1Result.success) return null;
+
+  let classification: { errorType?: string; severity?: string; keySignals?: string[] } = {};
+  try {
+    const m = step1Result.text.match(/\{[\s\S]*?\}/);
+    if (m) classification = JSON.parse(m[0]);
+  } catch { /* continue */ }
+
+  // Step 2: Deep reasoning using classification
+  const step2System = `You are a principal engineer specializing in debugging. Given an error classification and raw log, produce a root cause analysis and repair plan.
+Return ONLY JSON: {
+  "normalizedSummary": "one clear sentence",
+  "likelyCause": "2-3 sentences of root cause analysis",
+  "patchSuggestions": ["fix 1", "fix 2", "fix 3", "fix 4"]
+}`;
+  const step2Prompt = `Error type: ${classification.errorType || "unknown"}
+Severity: ${classification.severity || "high"}
+Key signals: ${(classification.keySignals || []).join(", ")}
+
+Raw log:
+${normalizedLog.substring(0, 2500)}`;
+
+  const step2Result = await callGemini(step2System, step2Prompt);
+  if (!step2Result.success) return null;
+
+  try {
+    const m = step2Result.text.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const parsed = JSON.parse(m[0]) as {
+      normalizedSummary?: string;
+      likelyCause?: string;
+      patchSuggestions?: unknown[];
+    };
+
+    return {
+      normalizedSummary: String(parsed.normalizedSummary || ""),
+      errorType: String(classification.errorType || "RuntimeError"),
+      severity: (["low", "medium", "high", "critical"].includes(classification.severity as string)
+        ? classification.severity
+        : "high") as "low" | "medium" | "high" | "critical",
+      likelyCause: String(parsed.likelyCause || ""),
+      patchSuggestions: Array.isArray(parsed.patchSuggestions)
+        ? parsed.patchSuggestions.map(String).slice(0, 5)
+        : [],
+      confidence: 0.88,
+      success: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface OpenClawDiffResult {
+  technical: string;
+  casual: string;
+  hype: string;
+  success: boolean;
+}
+
+export async function openClawDiff(diffText: string, statsDesc: string): Promise<OpenClawDiffResult | null> {
+  const keys = getKeys();
+  if (!keys.gemini) return null;
+
+  // Step 1: Extract semantic intent
+  const step1System = `You are a code reviewer. Summarize the semantic intent of this diff in 2 sentences. Be technical and precise. Return only plain text.`;
+  const step1Result = await callGemini(step1System, `Diff stats: ${statsDesc}\n\n${diffText.substring(0, 2000)}`);
+  const intent = step1Result.success ? step1Result.text.trim() : "Code changes made.";
+
+  // Step 2: Generate all three voices in one pass using the semantic intent
+  const step2System = `You are a developer communications expert. Given the semantic intent of a code change, write three versions for different audiences.
+Return ONLY JSON:
+{
+  "technical": "2-3 precise sentences for senior engineers covering architecture impact and integration notes",
+  "casual": "2-3 friendly sentences for teammates in chat — what changed, what to watch",
+  "hype": "2-4 punchy confident sentences for a public update — no emojis, no cringe, sharp energy"
+}`;
+  const step2Result = await callGemini(step2System,
+    `Semantic intent: ${intent}\n\nDiff stats: ${statsDesc}`
+  );
+
+  if (!step2Result.success) return null;
+
+  try {
+    const m = step2Result.text.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const parsed = JSON.parse(m[0]) as { technical?: string; casual?: string; hype?: string };
+    if (!parsed.technical || !parsed.casual || !parsed.hype) return null;
+    return { technical: parsed.technical, casual: parsed.casual, hype: parsed.hype, success: true };
+  } catch {
+    return null;
+  }
 }

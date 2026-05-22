@@ -12,4 +12,6 @@ export interface ErrorInput {
   context?: string | null;
   /** @nullable */
   sessionId?: string | null;
+  /** @nullable */
+  openClawMode?: boolean | null;
 }

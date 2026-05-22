@@ -50,6 +50,8 @@ export interface ErrorInput {
   context?: string | null;
   /** @nullable */
   sessionId?: string | null;
+  /** @nullable */
+  openClawMode?: boolean | null;
 }
 
 export type PatchResultSeverity = typeof PatchResultSeverity[keyof typeof PatchResultSeverity];
@@ -94,6 +96,8 @@ export interface DiffInput {
   tone?: DiffInputTone;
   /** @nullable */
   context?: string | null;
+  /** @nullable */
+  openClawMode?: boolean | null;
 }
 
 export interface DiffResult {

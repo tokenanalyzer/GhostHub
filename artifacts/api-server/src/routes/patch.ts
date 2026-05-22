@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { NormalizeErrorBody } from "@workspace/api-zod";
 import { readData, writeData } from "../lib/persistence.js";
-import { callGroq, callGemini, auditWithSambaNova } from "../lib/providers.js";
+import { callGroq, callGemini, auditWithSambaNova, openClawPatch } from "../lib/providers.js";
 import { randomUUID } from "crypto";
 
 const router: IRouter = Router();
@@ -20,7 +20,7 @@ interface PatchSession {
   providersUsed: string[];
 }
 
-// ─── Local helpers (used as fallback when AI unavailable) ─────────────────────
+// ─── Local helpers (fallback when AI unavailable) ─────────────────────────────
 
 function detectErrorType(log: string): string {
   const lower = log.toLowerCase();
@@ -66,7 +66,7 @@ const FALLBACK_SUGGESTIONS: Record<string, string[]> = {
   RuntimeError: ["Review the stack trace to identify the exact failure point", "Add error boundaries to contain the failure scope", "Check input validation at the entry point"],
 };
 
-// ─── AI-powered analysis ──────────────────────────────────────────────────────
+// ─── Standard AI analysis (Groq → Gemini → SambaNova) ────────────────────────
 
 interface AIAnalysis {
   normalizedSummary: string;
@@ -86,67 +86,52 @@ function parseAIAnalysis(text: string, fallbackErrorType: string): AIAnalysis | 
         normalizedSummary: String(parsed.normalizedSummary),
         errorType: String(parsed.errorType || fallbackErrorType),
         severity: (["low", "medium", "high", "critical"].includes(parsed.severity as string)
-          ? parsed.severity
-          : "high") as "low" | "medium" | "high" | "critical",
+          ? parsed.severity : "high") as "low" | "medium" | "high" | "critical",
         likelyCause: String(parsed.likelyCause),
         patchSuggestions: (parsed.patchSuggestions as unknown[]).map(String).slice(0, 5),
       };
     }
-  } catch {
-    // fall through
-  }
+  } catch { /* fall through */ }
   return null;
 }
 
-async function runAIPatchAnalysis(
-  rawLog: string,
+async function runStandardPatch(
   normalizedLog: string,
-  fallbackErrorType: string,
+  fallbackErrorType: string
 ): Promise<{ analysis: AIAnalysis | null; providersUsed: string[] }> {
   const providersUsed: string[] = [];
 
-  const systemPrompt = `You are a senior software engineer specializing in debugging and error analysis. 
-Analyze the provided error log and return a JSON object with these exact fields:
+  const systemPrompt = `You are a senior software engineer specializing in debugging. Analyze the error log and return ONLY a JSON object:
 {
   "normalizedSummary": "one clear sentence describing what went wrong",
-  "errorType": "the specific error class name",
+  "errorType": "specific error class name",
   "severity": "low|medium|high|critical",
-  "likelyCause": "2-3 sentences explaining the root cause",
+  "likelyCause": "2-3 sentences explaining root cause",
   "patchSuggestions": ["actionable fix 1", "actionable fix 2", "actionable fix 3"]
-}
-Return ONLY the JSON object, no markdown, no explanation.`;
-
+}`;
   const userPrompt = `Analyze this error log:\n\n${normalizedLog.substring(0, 3000)}`;
 
-  // Step 1: Groq for fast first-pass isolation
+  // Groq: fast first-pass
   const groqResult = await callGroq(systemPrompt, userPrompt);
   if (groqResult.success && groqResult.text) {
     providersUsed.push("Groq");
     const parsed = parseAIAnalysis(groqResult.text, fallbackErrorType);
     if (parsed) {
-      // Step 2: If Groq gave a valid result, still use Gemini for deeper reasoning
-      const geminiSystem = `You are a principal engineer reviewing a junior engineer's bug analysis. 
-Improve this analysis with deeper reasoning. Return ONLY a JSON object with the same structure:
-{
-  "normalizedSummary": "refined one-sentence summary",
-  "errorType": "error class name",
-  "severity": "low|medium|high|critical",
-  "likelyCause": "precise root cause explanation",
-  "patchSuggestions": ["specific actionable fix 1", "specific actionable fix 2", "specific actionable fix 3"]
-}`;
-      const geminiUserPrompt = `Original error:\n${normalizedLog.substring(0, 1500)}\n\nInitial analysis:\n${JSON.stringify(parsed)}`;
-      const geminiResult = await callGemini(geminiSystem, geminiUserPrompt);
+      // Gemini: refine with deeper reasoning
+      const geminiSystem = `You are a principal engineer reviewing a bug analysis. Improve it with deeper reasoning. Return ONLY JSON with these exact fields:
+{"normalizedSummary":"string","errorType":"string","severity":"low|medium|high|critical","likelyCause":"string","patchSuggestions":["string"]}`;
+      const geminiPrompt = `Original log:\n${normalizedLog.substring(0, 1500)}\n\nInitial analysis:\n${JSON.stringify(parsed)}`;
+      const geminiResult = await callGemini(geminiSystem, geminiPrompt);
       if (geminiResult.success && geminiResult.text) {
         providersUsed.push("Gemini");
-        const refinedParsed = parseAIAnalysis(geminiResult.text, fallbackErrorType);
-        if (refinedParsed) return { analysis: refinedParsed, providersUsed };
+        const refined = parseAIAnalysis(geminiResult.text, fallbackErrorType);
+        if (refined) return { analysis: refined, providersUsed };
       }
-      // Gemini failed — use Groq result
       return { analysis: parsed, providersUsed };
     }
   }
 
-  // Groq failed or returned unparseable result — try Gemini directly
+  // Groq failed — try Gemini directly
   const geminiResult = await callGemini(systemPrompt, userPrompt);
   if (geminiResult.success && geminiResult.text) {
     providersUsed.push("Gemini");
@@ -154,7 +139,6 @@ Improve this analysis with deeper reasoning. Return ONLY a JSON object with the 
     if (parsed) return { analysis: parsed, providersUsed };
   }
 
-  // Both failed
   return { analysis: null, providersUsed };
 }
 
@@ -167,10 +151,9 @@ router.post("/patch/normalize", async (req, res) => {
     return;
   }
 
-  const { rawLog, sessionId: inputSessionId } = parsed.data;
+  const { rawLog, sessionId: inputSessionId, openClawMode } = parsed.data;
   const sessionId = inputSessionId || randomUUID();
 
-  // Always normalize first (strip ANSI, trim)
   const normalizedLog = rawLog
     .replace(/\x1B\[[0-9;]*m/g, "")
     .replace(/\r\n/g, "\n")
@@ -180,37 +163,59 @@ router.post("/patch/normalize", async (req, res) => {
   const fallbackSeverity = detectSeverity(rawLog, fallbackErrorType);
   const affectedFiles = extractAffectedFiles(rawLog);
 
-  // Try AI analysis
-  const { analysis, providersUsed } = await runAIPatchAnalysis(rawLog, normalizedLog, fallbackErrorType);
+  let aiResult: { normalizedSummary: string; errorType: string; severity: "low"|"medium"|"high"|"critical"; likelyCause: string; patchSuggestions: string[]; confidence: number } | null = null;
+  const providersUsed: string[] = [];
+
+  if (openClawMode) {
+    // OpenClaw: multi-step Gemini orchestration
+    const clawResult = await openClawPatch(normalizedLog);
+    if (clawResult?.success) {
+      providersUsed.push("OpenClaw", "Gemini");
+      aiResult = {
+        normalizedSummary: clawResult.normalizedSummary,
+        errorType: clawResult.errorType,
+        severity: clawResult.severity,
+        likelyCause: clawResult.likelyCause,
+        patchSuggestions: clawResult.patchSuggestions,
+        confidence: clawResult.confidence,
+      };
+    }
+  }
+
+  if (!aiResult) {
+    // Standard routing: Groq → Gemini
+    const { analysis, providersUsed: used } = await runStandardPatch(normalizedLog, fallbackErrorType);
+    if (analysis) {
+      used.forEach((p) => { if (!providersUsed.includes(p)) providersUsed.push(p); });
+      // SambaNova audit for confidence
+      const auditText = `${analysis.normalizedSummary}\n${analysis.likelyCause}\n${analysis.patchSuggestions.join("\n")}`;
+      const { confidence, used: auditUsed } = await auditWithSambaNova(auditText);
+      if (auditUsed) providersUsed.push("SambaNova");
+      aiResult = { ...analysis, confidence };
+    }
+  }
 
   let result: PatchSession;
 
-  if (analysis) {
-    // Audit with SambaNova for confidence scoring
-    const auditText = `${analysis.normalizedSummary}\n${analysis.likelyCause}\n${analysis.patchSuggestions.join("\n")}`;
-    const { confidence, used } = await auditWithSambaNova(auditText);
-    if (used) providersUsed.push("SambaNova");
-
+  if (aiResult) {
     result = {
       sessionId,
-      normalizedSummary: analysis.normalizedSummary,
-      errorType: analysis.errorType,
-      severity: analysis.severity,
-      likelyCause: analysis.likelyCause,
-      patchSuggestions: analysis.patchSuggestions,
+      normalizedSummary: aiResult.normalizedSummary,
+      errorType: aiResult.errorType,
+      severity: aiResult.severity,
+      likelyCause: aiResult.likelyCause,
+      patchSuggestions: aiResult.patchSuggestions,
       affectedFiles,
-      confidence,
+      confidence: aiResult.confidence,
       processedAt: new Date().toISOString(),
       aiPowered: true,
       providersUsed,
     };
   } else {
-    // Fallback to local analysis
     const firstLine = normalizedLog.split("\n")[0];
-    const normalizedSummary = firstLine.length > 120 ? firstLine.substring(0, 120) + "…" : firstLine;
     result = {
       sessionId,
-      normalizedSummary,
+      normalizedSummary: firstLine.length > 120 ? firstLine.substring(0, 120) + "…" : firstLine,
       errorType: fallbackErrorType,
       severity: fallbackSeverity,
       likelyCause: `Detected as ${fallbackErrorType} — most likely caused by ${affectedFiles.length > 0 ? `an issue in ${affectedFiles[0]}` : "an unhandled runtime condition"}. Review the stack trace for the exact call site.`,

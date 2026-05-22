@@ -327,6 +327,8 @@ components:
           type: ["string", "null"]
         sessionId:
           type: ["string", "null"]
+        openClawMode:
+          type: ["boolean", "null"]
       required:
         - rawLog
 
@@ -385,6 +387,8 @@ components:
           enum: [technical, casual, hype, null]
         context:
           type: ["string", "null"]
+        openClawMode:
+          type: ["boolean", "null"]
       required:
         - diffText
 

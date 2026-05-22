@@ -13,4 +13,6 @@ export interface DiffInput {
   tone?: DiffInputTone;
   /** @nullable */
   context?: string | null;
+  /** @nullable */
+  openClawMode?: boolean | null;
 }

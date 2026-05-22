@@ -41,7 +41,8 @@ export const GetCouncilHealthResponse = zod.object({
 export const NormalizeErrorBody = zod.object({
   "rawLog": zod.string(),
   "context": zod.string().nullish(),
-  "sessionId": zod.string().nullish()
+  "sessionId": zod.string().nullish(),
+  "openClawMode": zod.boolean().nullish()
 })
 
 export const NormalizeErrorResponse = zod.object({
@@ -66,7 +67,8 @@ export const NormalizeErrorResponse = zod.object({
 export const ProcessDiffBody = zod.object({
   "diffText": zod.string(),
   "tone": zod.union([zod.literal('technical'),zod.literal('casual'),zod.literal('hype'),zod.literal(null)]).nullish(),
-  "context": zod.string().nullish()
+  "context": zod.string().nullish(),
+  "openClawMode": zod.boolean().nullish()
 })
 
 export const ProcessDiffResponse = zod.object({

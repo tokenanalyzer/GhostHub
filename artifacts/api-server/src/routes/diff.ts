@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { ProcessDiffBody } from "@workspace/api-zod";
 import { writeData, readData } from "../lib/persistence.js";
-import { callGemini, callGroq } from "../lib/providers.js";
+import { callGemini, callGroq, openClawDiff } from "../lib/providers.js";
 
 const router: IRouter = Router();
 
@@ -18,7 +18,7 @@ interface DiffEntry {
   providersUsed: string[];
 }
 
-// ─── Diff stats parsing ───────────────────────────────────────────────────────
+// ─── Diff stats ───────────────────────────────────────────────────────────────
 
 function parseDiffStats(diffText: string): { filesChanged: number; linesAdded: number; linesRemoved: number; fileNames: string[] } {
   const lines = diffText.split("\n");
@@ -34,86 +34,71 @@ function parseDiffStats(diffText: string): { filesChanged: number; linesAdded: n
   };
 }
 
-// ─── Fallback local generators ────────────────────────────────────────────────
+// ─── Fallback generators ──────────────────────────────────────────────────────
 
 function fallbackTechnical(stats: ReturnType<typeof parseDiffStats>): string {
   const { filesChanged, linesAdded, linesRemoved, fileNames } = stats;
-  const fileList = fileNames.length > 0 ? fileNames.slice(0, 3).join(", ") : "multiple files";
-  return `Modified ${filesChanged} file${filesChanged !== 1 ? "s" : ""} (${fileList}${fileNames.length > 3 ? `, +${fileNames.length - 3} more` : ""}). Net delta: +${linesAdded}/-${linesRemoved} lines. Changes introduce structural modifications requiring integration review. Downstream consumers of affected interfaces should validate compatibility.`;
+  const list = fileNames.slice(0, 3).join(", ") || "multiple files";
+  return `Modified ${filesChanged} file${filesChanged !== 1 ? "s" : ""} (${list}${fileNames.length > 3 ? `, +${fileNames.length - 3} more` : ""}). Net delta: +${linesAdded}/-${linesRemoved} lines. Changes introduce structural modifications requiring integration review.`;
 }
 
 function fallbackCasual(stats: ReturnType<typeof parseDiffStats>): string {
   const { filesChanged, linesAdded, linesRemoved } = stats;
-  const netChange = linesAdded - linesRemoved;
-  const direction = netChange > 0 ? "added some new stuff" : netChange < 0 ? "trimmed things down" : "refactored";
-  return `Touched ${filesChanged} file${filesChanged !== 1 ? "s" : ""} and ${direction} — ${linesAdded} lines in, ${linesRemoved} out. Pretty straightforward update. Worth a smoke test on the affected areas before shipping.`;
+  const net = linesAdded - linesRemoved;
+  const dir = net > 0 ? "added some new stuff" : net < 0 ? "trimmed things down" : "refactored";
+  return `Touched ${filesChanged} file${filesChanged !== 1 ? "s" : ""} and ${dir} — ${linesAdded} lines in, ${linesRemoved} out. Worth a smoke test before shipping.`;
 }
 
 function fallbackHype(stats: ReturnType<typeof parseDiffStats>): string {
   const { filesChanged, linesAdded } = stats;
-  return `SHIPPED. ${filesChanged} file${filesChanged !== 1 ? "s" : ""} changed. ${linesAdded} lines of pure signal. This diff moves the needle — cleaner architecture, tighter execution, less noise. The codebase is measurably better. Ship it.`;
+  return `SHIPPED. ${filesChanged} file${filesChanged !== 1 ? "s" : ""} changed. ${linesAdded} lines of pure signal. Cleaner, faster, tighter. The codebase is measurably better. Ship it.`;
 }
 
-// ─── AI-powered narrative generation ─────────────────────────────────────────
+// ─── AI narrative parsing ─────────────────────────────────────────────────────
 
-interface AINarratives {
-  technical: string;
-  casual: string;
-  hype: string;
-}
+interface AINarratives { technical: string; casual: string; hype: string }
 
 function parseNarratives(text: string): AINarratives | null {
   try {
-    const jsonMatch = text.match(/```json\s*([\s\S]*?)```/) || text.match(/\{[\s\S]*"technical"[\s\S]*"casual"[\s\S]*"hype"[\s\S]*\}/);
-    const raw = jsonMatch ? (jsonMatch[1] ?? jsonMatch[0]) : text;
-    const parsed = JSON.parse(raw.trim()) as Partial<AINarratives>;
-    if (parsed.technical && parsed.casual && parsed.hype) {
-      return {
-        technical: String(parsed.technical),
-        casual: String(parsed.casual),
-        hype: String(parsed.hype),
-      };
-    }
-  } catch {
-    // fall through
-  }
+    const m = text.match(/```json\s*([\s\S]*?)```/) || text.match(/\{[\s\S]*"technical"[\s\S]*"casual"[\s\S]*"hype"[\s\S]*\}/);
+    const raw = m ? (m[1] ?? m[0]) : text;
+    const p = JSON.parse(raw.trim()) as Partial<AINarratives>;
+    if (p.technical && p.casual && p.hype) return { technical: p.technical, casual: p.casual, hype: p.hype };
+  } catch { /* fall through */ }
   return null;
 }
 
-async function generateAINarratives(
+async function runStandardDiff(
   diffText: string,
-  stats: ReturnType<typeof parseDiffStats>,
+  stats: ReturnType<typeof parseDiffStats>
 ): Promise<{ narratives: AINarratives | null; providersUsed: string[] }> {
   const providersUsed: string[] = [];
-
   const fileList = stats.fileNames.slice(0, 5).join(", ") || "multiple files";
   const statsDesc = `${stats.filesChanged} files changed, +${stats.linesAdded}/-${stats.linesRemoved} lines (${fileList})`;
 
-  const systemPrompt = `You are a developer communication expert who writes three versions of the same code change for different audiences. 
-Return ONLY a JSON object with exactly these three keys:
+  const system = `You are a developer communication expert. Write three versions of this code change for different audiences.
+Return ONLY a JSON object:
 {
-  "technical": "2-3 precise sentences for senior engineers — focus on what changed architecturally, interface impacts, and integration notes. No hype, just facts.",
-  "casual": "2-3 conversational sentences for teammates in a team chat — friendly, clear, direct. Mention what changed and if anything needs attention.",
-  "hype": "2-4 punchy sentences for a public launch announcement or Twitter — confident, energetic, forward-looking. Not cringe. No emojis."
-}
-Return ONLY the JSON object.`;
+  "technical": "2-3 precise sentences for senior engineers — architecture impact, interface changes, integration notes",
+  "casual": "2-3 conversational sentences for teammates — what changed, what to watch, friendly tone",
+  "hype": "2-4 punchy sentences for a public announcement — confident, sharp, no emojis, no cringe"
+}`;
+  const prompt = `Diff stats: ${statsDesc}\n\nGit diff:\n${diffText.substring(0, 2000)}`;
 
-  const userPrompt = `Diff stats: ${statsDesc}\n\nGit diff (truncated to 2000 chars):\n${diffText.substring(0, 2000)}`;
-
-  // Primary: Gemini for main generation (best at nuanced writing)
-  const geminiResult = await callGemini(systemPrompt, userPrompt);
+  // Gemini primary
+  const geminiResult = await callGemini(system, prompt);
   if (geminiResult.success && geminiResult.text) {
     providersUsed.push("Gemini");
-    const parsed = parseNarratives(geminiResult.text);
-    if (parsed) return { narratives: parsed, providersUsed };
+    const n = parseNarratives(geminiResult.text);
+    if (n) return { narratives: n, providersUsed };
   }
 
-  // Fallback: Groq (fast, good enough for narrative)
-  const groqResult = await callGroq(systemPrompt, userPrompt);
+  // Groq fallback
+  const groqResult = await callGroq(system, prompt);
   if (groqResult.success && groqResult.text) {
     providersUsed.push("Groq");
-    const parsed = parseNarratives(groqResult.text);
-    if (parsed) return { narratives: parsed, providersUsed };
+    const n = parseNarratives(groqResult.text);
+    if (n) return { narratives: n, providersUsed };
   }
 
   return { narratives: null, providersUsed };
@@ -128,16 +113,33 @@ router.post("/diff/process", async (req, res) => {
     return;
   }
 
-  const { diffText } = parsed.data;
+  const { diffText, openClawMode } = parsed.data;
   const stats = parseDiffStats(diffText);
+  const statsDesc = `${stats.filesChanged} files changed, +${stats.linesAdded}/-${stats.linesRemoved} lines`;
 
-  const { narratives, providersUsed } = await generateAINarratives(diffText, stats);
+  let narratives: AINarratives | null = null;
+  const providersUsed: string[] = [];
+
+  if (openClawMode) {
+    // OpenClaw: two-step Gemini chain
+    const clawResult = await openClawDiff(diffText, statsDesc);
+    if (clawResult?.success) {
+      narratives = { technical: clawResult.technical, casual: clawResult.casual, hype: clawResult.hype };
+      providersUsed.push("OpenClaw", "Gemini");
+    }
+  }
+
+  if (!narratives) {
+    const { narratives: n, providersUsed: used } = await runStandardDiff(diffText, stats);
+    narratives = n;
+    used.forEach((p) => { if (!providersUsed.includes(p)) providersUsed.push(p); });
+  }
 
   const result: DiffEntry = {
     technical: narratives?.technical ?? fallbackTechnical(stats),
     casual: narratives?.casual ?? fallbackCasual(stats),
     hype: narratives?.hype ?? fallbackHype(stats),
-    summary: `${stats.filesChanged} file${stats.filesChanged !== 1 ? "s" : ""} changed, +${stats.linesAdded}/-${stats.linesRemoved} lines`,
+    summary: statsDesc,
     filesChanged: stats.filesChanged,
     linesAdded: stats.linesAdded,
     linesRemoved: stats.linesRemoved,
