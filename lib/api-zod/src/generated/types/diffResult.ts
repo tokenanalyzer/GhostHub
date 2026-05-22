@@ -15,4 +15,6 @@ export interface DiffResult {
   linesAdded: number;
   linesRemoved: number;
   processedAt: string;
+  aiPowered: boolean;
+  providersUsed: string[];
 }

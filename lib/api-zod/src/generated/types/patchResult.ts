@@ -17,4 +17,6 @@ export interface PatchResult {
   affectedFiles: string[];
   confidence: number;
   processedAt: string;
+  aiPowered: boolean;
+  providersUsed: string[];
 }

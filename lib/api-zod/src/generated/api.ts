@@ -53,7 +53,9 @@ export const NormalizeErrorResponse = zod.object({
   "patchSuggestions": zod.array(zod.string()),
   "affectedFiles": zod.array(zod.string()),
   "confidence": zod.number(),
-  "processedAt": zod.string()
+  "processedAt": zod.string(),
+  "aiPowered": zod.boolean(),
+  "providersUsed": zod.array(zod.string())
 })
 
 
@@ -75,7 +77,9 @@ export const ProcessDiffResponse = zod.object({
   "filesChanged": zod.number(),
   "linesAdded": zod.number(),
   "linesRemoved": zod.number(),
-  "processedAt": zod.string()
+  "processedAt": zod.string(),
+  "aiPowered": zod.boolean(),
+  "providersUsed": zod.array(zod.string())
 })
 
 

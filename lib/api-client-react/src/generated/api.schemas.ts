@@ -72,6 +72,8 @@ export interface PatchResult {
   affectedFiles: string[];
   confidence: number;
   processedAt: string;
+  aiPowered: boolean;
+  providersUsed: string[];
 }
 
 /**
@@ -103,6 +105,8 @@ export interface DiffResult {
   linesAdded: number;
   linesRemoved: number;
   processedAt: string;
+  aiPowered: boolean;
+  providersUsed: string[];
 }
 
 export interface ChecklistItem {

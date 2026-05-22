@@ -356,6 +356,12 @@ components:
           type: number
         processedAt:
           type: string
+        aiPowered:
+          type: boolean
+        providersUsed:
+          type: array
+          items:
+            type: string
       required:
         - sessionId
         - normalizedSummary
@@ -366,6 +372,8 @@ components:
         - affectedFiles
         - confidence
         - processedAt
+        - aiPowered
+        - providersUsed
 
     DiffInput:
       type: object
@@ -399,6 +407,12 @@ components:
           type: integer
         processedAt:
           type: string
+        aiPowered:
+          type: boolean
+        providersUsed:
+          type: array
+          items:
+            type: string
       required:
         - technical
         - casual
@@ -408,6 +422,8 @@ components:
         - linesAdded
         - linesRemoved
         - processedAt
+        - aiPowered
+        - providersUsed
 
     ChecklistItem:
       type: object
