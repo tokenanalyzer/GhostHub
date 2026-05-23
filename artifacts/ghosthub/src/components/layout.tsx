@@ -9,6 +9,7 @@ import {
   Database,
   Activity,
   Info,
+  HelpCircle,
   Menu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ const MORE_ITEMS = [
   { href: "/memory", label: "Memory", icon: Database },
   { href: "/health", label: "Health", icon: Activity },
   { href: "/about", label: "About", icon: Info },
+  { href: "/help", label: "Help", icon: HelpCircle },
 ];
 
 function Logo({ className = "h-8 w-auto" }: { className?: string }) {

@@ -8,6 +8,7 @@ import Settings from "@/pages/settings";
 import Memory from "@/pages/memory";
 import Health from "@/pages/health";
 import About from "@/pages/about";
+import Help from "@/pages/help";
 import NotFound from "@/pages/not-found";
 
 export default function AppRouter() {
@@ -22,6 +23,7 @@ export default function AppRouter() {
         <Route path="/memory" component={Memory} />
         <Route path="/health" component={Health} />
         <Route path="/about" component={About} />
+        <Route path="/help" component={Help} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
