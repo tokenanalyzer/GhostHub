@@ -1,16 +1,19 @@
 import { useGetDashboardSummary } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { Activity, Database, GitMerge, Wrench, Tag } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "wouter";
 
 function CouncilChip({ status }: { status: string }) {
-  const cfg = {
-    healthy:  { bg: "bg-green-100",  text: "text-green-800",  dot: "bg-green-500",  label: "Council healthy" },
-    degraded: { bg: "bg-amber-100",  text: "text-amber-800",  dot: "bg-amber-400",  label: "Council degraded" },
-    offline:  { bg: "bg-gray-100",   text: "text-gray-500",   dot: "bg-gray-400",   label: "Council offline" },
-  }[status as "healthy" | "degraded" | "offline"] ?? { bg: "bg-gray-100", text: "text-gray-500", dot: "bg-gray-400", label: status };
+  const cfg = (
+    {
+      healthy:  { bg: "bg-green-100",  text: "text-green-800",  dot: "bg-green-500",  label: "Council healthy"  },
+      degraded: { bg: "bg-amber-100",  text: "text-amber-800",  dot: "bg-amber-400",  label: "Council degraded" },
+      offline:  { bg: "bg-gray-100",   text: "text-gray-500",   dot: "bg-gray-400",   label: "Council offline"  },
+    } as Record<string, { bg: string; text: string; dot: string; label: string }>
+  )[status] ?? { bg: "bg-gray-100", text: "text-gray-500", dot: "bg-gray-400", label: status };
 
   return (
     <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${cfg.bg} ${cfg.text}`}>
@@ -22,8 +25,8 @@ function CouncilChip({ status }: { status: string }) {
 
 const ACTIVITY_ICONS: Record<string, string> = {
   patch: "🩹",
-  diff: "🔀",
-  lock: "🔒",
+  diff:  "🔀",
+  lock:  "🔒",
 };
 
 export default function Dashboard() {
@@ -36,7 +39,7 @@ export default function Dashboard() {
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-6 w-32 rounded-full" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
             <Card key={i} className="shadow-sm">
               <CardContent className="p-5">
@@ -66,9 +69,9 @@ export default function Dashboard() {
   }
 
   const stats = [
-    { label: "Patch Sessions", value: summary.totalPatchSessions, icon: Wrench, href: "/patch", color: "text-indigo-500" },
-    { label: "Diffs Processed", value: summary.totalDiffProcessed, icon: GitMerge, href: "/diff", color: "text-purple-500" },
-    { label: "Memory Items", value: summary.totalMemoryItems, icon: Database, href: "/memory", color: "text-pink-500" },
+    { label: "Patch Sessions",  value: summary.totalPatchSessions,  icon: Wrench,   href: "/patch",   color: "text-indigo-500" },
+    { label: "Diffs Processed", value: summary.totalDiffProcessed,  icon: GitMerge, href: "/diff",    color: "text-purple-500" },
+    { label: "Memory Items",    value: summary.totalMemoryItems,    icon: Database, href: "/memory",  color: "text-pink-500"   },
   ];
 
   return (
@@ -115,9 +118,7 @@ export default function Dashboard() {
             <div className="py-12 text-center">
               <Activity className="h-8 w-8 text-gray-200 mx-auto mb-3" />
               <p className="text-sm text-gray-400">No activity yet.</p>
-              <p className="text-xs text-gray-300 mt-1">
-                Run Phantom Patch or Spectral Diff to get started.
-              </p>
+              <p className="text-xs text-gray-300 mt-1">Run Phantom Patch or Spectral Diff to get started.</p>
             </div>
           ) : (
             <div className="divide-y divide-gray-50">
@@ -142,7 +143,7 @@ export default function Dashboard() {
       {summary.councilStatus === "offline" && (
         <div className="rounded-xl border border-gray-100 bg-gray-50 px-5 py-4 flex items-center justify-between gap-4 flex-wrap">
           <p className="text-sm text-gray-600">
-            No AI keys configured — results use local analysis.
+            No AI keys configured — results will use local analysis.
           </p>
           <Link href="/settings">
             <Button variant="outline" size="sm" className="text-indigo-600 border-indigo-200 hover:bg-indigo-50">
@@ -151,9 +152,7 @@ export default function Dashboard() {
           </Link>
         </div>
       )}
+
     </div>
   );
 }
-
-// Local import to avoid missing import warning
-import { Button } from "@/components/ui/button";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useProcessDiff, useGetApiKeys } from "@workspace/api-client-react";
-import type { DiffResult } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { DiffResult } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -186,7 +186,7 @@ export default function Diff() {
                       Local Fallback
                     </Badge>
                   )}
-                  {result.providersUsed.map((p) => (
+                  {result.providersUsed.map((p: string) => (
                     <Badge key={p} variant="secondary" className="text-xs">{p}</Badge>
                   ))}
                 </div>

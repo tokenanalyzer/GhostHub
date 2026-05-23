@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "id": "test-pass",
+      "label": "All tests passing",
+      "checked": true,
+      "category": "Quality"
+    },
+    {
+      "id": "build-clean",
+      "label": "Build completes without errors",
+      "checked": false,
+      "category": "Quality"
+    },
+    {
+      "id": "lint-pass",
+      "label": "Linting passes with no warnings",
+      "checked": false,
+      "category": "Quality"
+    },
+    {
+      "id": "review-done",
+      "label": "Code review approved",
+      "checked": false,
+      "category": "Process"
+    },
+    {
+      "id": "deps-updated",
+      "label": "Dependencies are up to date",
+      "checked": false,
+      "category": "Process"
+    },
+    {
+      "id": "changelog-ready",
+      "label": "Changelog is written",
+      "checked": false,
+      "category": "Documentation"
+    },
+    {
+      "id": "docs-updated",
+      "label": "Documentation updated",
+      "checked": false,
+      "category": "Documentation"
+    },
+    {
+      "id": "rollback-plan",
+      "label": "Rollback plan documented",
+      "checked": false,
+      "category": "Safety"
+    },
+    {
+      "id": "staging-verified",
+      "label": "Tested on staging environment",
+      "checked": false,
+      "category": "Safety"
+    },
+    {
+      "id": "db-migrations-safe",
+      "label": "DB migrations are backward compatible",
+      "checked": false,
+      "category": "Safety"
+    }
+  ]
+}

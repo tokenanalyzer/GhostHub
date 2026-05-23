@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { GenerateReleaseNotesBody, LockWorkspaceBody, ChecklistToggleInput } from "@workspace/api-zod";
+import { GenerateReleaseNotesBody, LockWorkspaceBody, ToggleChecklistItemBody } from "@workspace/api-zod";
 import { readData, writeData } from "../lib/persistence.js";
 import { randomUUID } from "crypto";
 
@@ -58,7 +58,7 @@ router.put("/release/checklist/:id", (req, res) => {
     return;
   }
 
-  const bodyParsed = ChecklistToggleInput.safeParse(req.body);
+  const bodyParsed = ToggleChecklistItemBody.safeParse(req.body);
   if (!bodyParsed.success) {
     res.status(400).json({ error: "Invalid request body" });
     return;

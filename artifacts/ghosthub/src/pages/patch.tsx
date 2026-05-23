@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNormalizeError, useGetApiKeys } from "@workspace/api-client-react";
-import type { PatchResult } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { PatchResult } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -138,7 +138,7 @@ export default function Patch() {
                       Local Fallback
                     </Badge>
                   )}
-                  {result.providersUsed.map((p) => (
+                  {result.providersUsed.map((p: string) => (
                     <Badge key={p} variant="secondary" className="text-xs">{p}</Badge>
                   ))}
                   <Badge className={`text-xs ${getSeverityStyle(result.severity)}`}>
@@ -189,7 +189,7 @@ export default function Patch() {
               </CardHeader>
               <CardContent>
                 <ol className="space-y-3">
-                  {result.patchSuggestions.map((suggestion, i) => (
+                  {result.patchSuggestions.map((suggestion: string, i: number) => (
                     <li key={i} className="flex gap-3 text-sm" data-testid={`text-suggestion-${i}`}>
                       <span className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-[10px]">
                         {i + 1}
@@ -211,7 +211,7 @@ export default function Patch() {
               <CardContent>
                 {result.affectedFiles.length > 0 ? (
                   <ul className="space-y-2">
-                    {result.affectedFiles.map((file, i) => (
+                    {result.affectedFiles.map((file: string, i: number) => (
                       <li
                         key={i}
                         className="text-sm font-mono text-gray-600 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100 flex items-center gap-2"

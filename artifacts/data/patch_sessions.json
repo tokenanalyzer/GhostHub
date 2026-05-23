@@ -1,0 +1,22 @@
+[
+  {
+    "sessionId": "d6f6fe52-23ba-4c62-88de-20f79bca6f1b",
+    "normalizedSummary": "TypeError: Cannot read properties of undefined (reading 'map')",
+    "errorType": "TypeError",
+    "severity": "high",
+    "likelyCause": "Detected as TypeError — most likely caused by an issue in App.ts. Review the stack trace for the exact call site.",
+    "patchSuggestions": [
+      "Add null/undefined checks before accessing properties",
+      "Verify the type of the value matches expected input",
+      "Check for implicit type coercions that may be failing"
+    ],
+    "affectedFiles": [
+      "App.ts",
+      "utils.ts"
+    ],
+    "confidence": 0.55,
+    "processedAt": "2026-05-23T09:53:57.208Z",
+    "aiPowered": false,
+    "providersUsed": []
+  }
+]

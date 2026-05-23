@@ -6,7 +6,7 @@ import {
   useToggleChecklistItem,
   getGetReleaseChecklistQueryKey,
 } from "@workspace/api-client-react";
-import type { ReleaseNotes } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { ReleaseNotes } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

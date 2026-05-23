@@ -1,0 +1,14 @@
+[
+  {
+    "technical": "Modified 1 file (src/App.tsx). Net delta: +5/-1 lines. Changes introduce structural modifications requiring integration review.",
+    "casual": "Touched 1 file and added some new stuff — 5 lines in, 1 out. Worth a smoke test before shipping.",
+    "hype": "SHIPPED. 1 file changed. 5 lines of pure signal. Cleaner, faster, tighter. The codebase is measurably better. Ship it.",
+    "summary": "1 files changed, +5/-1 lines",
+    "filesChanged": 1,
+    "linesAdded": 5,
+    "linesRemoved": 1,
+    "processedAt": "2026-05-23T09:53:58.711Z",
+    "aiPowered": false,
+    "providersUsed": []
+  }
+]
