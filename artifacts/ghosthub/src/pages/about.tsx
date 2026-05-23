@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Github, Twitter, Mail, Linkedin } from "lucide-react";
+import { Github, Twitter, Mail, Linkedin, FolderOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+
+const LOGO_PATH = "public/assets/branding/logo.PNG";
 
 function LogoBig() {
   const [imgError, setImgError] = useState(false);
@@ -18,8 +20,17 @@ function LogoBig() {
     );
   }
   return (
-    <div className="w-24 h-24 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-2xl mx-auto flex items-center justify-center shadow-lg">
-      <span className="text-white font-bold text-3xl tracking-tight">GH</span>
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-24 h-24 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-2xl mx-auto flex items-center justify-center shadow-lg">
+        <span className="text-white font-bold text-3xl tracking-tight">GH</span>
+      </div>
+      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-lg">
+        <FolderOpen className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
+        <span className="text-xs text-amber-700 font-mono">{LOGO_PATH}</span>
+      </div>
+      <p className="text-xs text-gray-400 text-center max-w-xs">
+        Drop <span className="font-mono font-semibold">logo.PNG</span> at the path above to activate branding.
+      </p>
     </div>
   );
 }
