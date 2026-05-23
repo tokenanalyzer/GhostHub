@@ -16,10 +16,14 @@ import {
   Smartphone,
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
   Search,
   KeyRound,
   Sparkles,
+  Download,
+  Package,
+  ImageIcon,
+  Globe,
+  Layers,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -538,6 +542,211 @@ const SECTIONS: Section[] = [
   },
 ];
 
+const INSTALL_SECTIONS: Section[] = [
+  {
+    id: "what-is-ghosthub",
+    label: "What is GhostHub?",
+    icon: Layers,
+    color: "bg-gradient-to-br from-indigo-500 to-purple-600",
+    content: (
+      <div className="space-y-4 text-sm text-gray-700">
+        <p>
+          GhostHub is a <strong>premium AI-assisted developer suite</strong> designed to make the hardest parts of software development faster and clearer. It runs entirely in the browser — mobile-first, no install required — and uses an AI council of multiple providers to give you reliable results even when individual services are down.
+        </p>
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">What it does:</p>
+          <ul className="space-y-2 ml-1">
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span><strong>Phantom Patch</strong> — paste any error log. Get a root-cause analysis, severity score, and concrete fix suggestions in seconds.</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span><strong>Spectral Diff</strong> — paste a git diff. Get three ready-to-use narratives for engineers, teammates, and product announcements.</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span><strong>Anchor Lock</strong> — run through a release checklist, generate AI-written release notes, and lock your version before deploying.</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span><strong>Council Health</strong> — live status of each AI provider (Groq, Gemini, SambaNova). Know instantly if a provider is down.</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span><strong>Ghost Memory</strong> — all your sessions stored automatically. Browse, filter, and delete your analysis history.</span></li>
+          </ul>
+        </div>
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">Who it's for:</p>
+          <p>Solo developers, small teams, and technical leads who want to move faster during debugging, code review, and release management. Works completely from a phone — designed to be used anywhere.</p>
+        </div>
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">No keys required to start:</p>
+          <p>GhostHub works immediately with zero configuration using its local analysis fallback. Add AI keys in Settings to unlock full AI-powered results.</p>
+        </div>
+        <TipBox>GhostHub runs as a hosted web app and optionally as an Android APK (via Capacitor). The web version is always up to date automatically — no manual app updates needed.</TipBox>
+      </div>
+    ),
+  },
+  {
+    id: "pwa-install",
+    label: "Install on Android — PWA (Easiest Path)",
+    icon: Smartphone,
+    color: "bg-green-500",
+    content: (
+      <div className="space-y-4 text-sm text-gray-700">
+        <p>
+          The <strong>fastest way to get GhostHub on your Android phone</strong> is as a Progressive Web App (PWA). No APK, no app store, no Android Studio. Just Chrome and 30 seconds.
+        </p>
+        <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+          <p className="font-semibold text-green-800 text-xs uppercase tracking-wide mb-1">Best for: most users</p>
+          <p className="text-green-700 text-sm">Installs a home screen icon that launches GhostHub in standalone mode (no browser chrome). Looks and feels like a native app. Updates automatically. Works offline-capable with a service worker.</p>
+        </div>
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">Step-by-step — Android (Chrome):</p>
+          <ol className="space-y-2.5">
+            <Step n={1} text="Open Chrome on your Android phone." />
+            <Step n={2} text="Navigate to the GhostHub URL (your Replit app URL or deployed domain)." />
+            <Step n={3} text='Wait for the page to fully load. Tap the three-dot menu (⋮) in the top-right corner of Chrome.' />
+            <Step n={4} text='"Add to Home screen" or "Install app" will appear in the menu. Tap it.' />
+            <Step n={5} text='A dialog asks you to confirm the name. Tap "Add" or "Install".' />
+            <Step n={6} text="GhostHub appears on your home screen with the GH icon. Tap it to launch in standalone mode." />
+          </ol>
+        </div>
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">Step-by-step — iOS (Safari):</p>
+          <ol className="space-y-2.5">
+            <Step n={1} text="Open Safari on your iPhone or iPad." />
+            <Step n={2} text="Navigate to the GhostHub URL." />
+            <Step n={3} text='Tap the Share button (box with upward arrow) at the bottom of the screen.' />
+            <Step n={4} text='Scroll down and tap "Add to Home Screen".' />
+            <Step n={5} text='Tap "Add" in the top-right. GhostHub icon appears on your home screen.' />
+          </ol>
+        </div>
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">What you get with PWA install:</p>
+          <ul className="space-y-2 ml-1">
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>Full-screen standalone mode (no browser address bar)</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>Home screen icon (GH gradient logo)</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>Indigo status bar theme color</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>Auto-updates when the app is updated — no manual reinstall</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" /><span>Works on any phone with a modern browser</span></li>
+          </ul>
+        </div>
+        <NoteBox>The PWA uses the GH gradient icon from favicon.svg. If you place your logo.PNG in the branding directory and add it to the manifest as a PNG icon, it will replace the GH icon on the home screen.</NoteBox>
+      </div>
+    ),
+  },
+  {
+    id: "apk-packaging",
+    label: "APK Packaging — Capacitor (Advanced Path)",
+    icon: Package,
+    color: "bg-violet-600",
+    content: (
+      <div className="space-y-4 text-sm text-gray-700">
+        <p>
+          GhostHub is fully configured for Android APK packaging using <strong>Capacitor</strong> — the standard bridge that wraps web apps into native Android apps. The configuration is already done inside the project.
+        </p>
+
+        <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+          <p className="font-semibold text-red-800 text-xs uppercase tracking-wide mb-1">Can you build the APK directly in Replit?</p>
+          <p className="text-red-700 text-sm"><strong>No.</strong> Replit does not have the Android SDK, Java JDK, or Gradle build tools required to compile an APK. The Capacitor configuration, scripts, and dependencies are all set up and ready — but the final build step must happen on a local machine or CI pipeline.</p>
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">What's already done (in Replit):</p>
+          <ul className="space-y-2 ml-1">
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" /><span><code className="text-xs bg-gray-100 px-1 py-0.5 rounded">capacitor.config.ts</code> — App ID: <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">com.ghosthub.app</code>, webDir: <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">dist/public</code></span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" /><span>Build scripts: <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">cap:sync</code>, <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">cap:open</code>, <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">cap:build</code> added to package.json</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" /><span>Detailed packaging guide saved at <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">ANDROID_PACKAGING.md</code> in the project root</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" /><span>PWA manifest, meta tags, and favicon all configured for Android compatibility</span></li>
+          </ul>
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">The one remaining manual step (local machine):</p>
+          <div className="bg-gray-900 rounded-lg p-3 font-mono text-xs text-green-400 space-y-1 overflow-x-auto">
+            <p className="text-gray-400"># 1. Clone the project and install deps</p>
+            <p>pnpm install</p>
+            <p className="text-gray-400 mt-1"># 2. Build the web app</p>
+            <p>pnpm --filter @workspace/ghosthub run build</p>
+            <p className="text-gray-400 mt-1"># 3. Add Android platform (first time only)</p>
+            <p>cd artifacts/ghosthub && npx cap add android</p>
+            <p className="text-gray-400 mt-1"># 4. Open in Android Studio</p>
+            <p>npx cap open android</p>
+            <p className="text-gray-400 mt-1"># 5. In Android Studio: Build → Build APK(s)</p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">Prerequisites on your local machine:</p>
+          <ul className="space-y-1 ml-1 text-gray-600">
+            <li>• Node.js 18+ and pnpm</li>
+            <li>• Java JDK 17 or 21 (from adoptium.net)</li>
+            <li>• Android Studio (latest, from developer.android.com/studio)</li>
+            <li>• Android SDK API 34+ (via Android Studio → SDK Manager)</li>
+          </ul>
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">Can I use Termux on Android?</p>
+          <p>Technically you can run <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">pnpm install</code> and <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">pnpm run build</code> in Termux. However, <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">npx cap add android</code> and the Gradle APK compile step require the full Android SDK which is not available in Termux. <strong>Recommendation: use PWA install instead of trying to build APK from Android.</strong></p>
+        </div>
+
+        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <p className="font-semibold text-blue-800 text-xs uppercase tracking-wide mb-1">GitHub Actions alternative</p>
+          <p className="text-blue-700 text-sm">You can build the APK automatically using GitHub Actions with the <code className="text-xs bg-blue-100 px-1 py-0.5 rounded">reactivecircus/android-emulator-runner</code> action. Push the code to GitHub, add an Actions workflow that runs the build steps, and download the APK artifact from the Actions tab. No local Android Studio required.</p>
+        </div>
+
+        <TipBox>For most use cases, the PWA path (previous section) is faster, easier, and automatically stays up to date. Use the APK path only if you need Play Store distribution or offline bundled behavior.</TipBox>
+      </div>
+    ),
+  },
+  {
+    id: "logo-branding",
+    label: "Logo & Branding Setup",
+    icon: ImageIcon,
+    color: "bg-pink-500",
+    content: (
+      <div className="space-y-4 text-sm text-gray-700">
+        <p>
+          GhostHub is built to use your official logo wherever branding appears — the header, sidebar, About page, and PWA home screen icon. If the logo file is missing, a GH gradient placeholder is shown automatically.
+        </p>
+
+        <div className="p-4 bg-amber-50 border-2 border-amber-300 rounded-xl">
+          <p className="font-bold text-amber-900 text-sm mb-2">📁 Where to place your logo:</p>
+          <div className="bg-white rounded-lg border border-amber-200 p-3 font-mono text-sm text-gray-800">
+            artifacts/ghosthub/public/assets/branding/logo.PNG
+          </div>
+          <p className="text-amber-700 text-xs mt-2">The directory already exists. Just drop the file there and the logo activates immediately — no code changes needed.</p>
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">Where the logo appears once placed:</p>
+          <ul className="space-y-2 ml-1">
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-pink-500 flex-shrink-0 mt-0.5" /><span><strong>Desktop sidebar header</strong> — white version (brightness-0 invert filter applied automatically, renders white on the gradient background)</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-pink-500 flex-shrink-0 mt-0.5" /><span><strong>Mobile sticky header</strong> — same white treatment on the gradient</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-pink-500 flex-shrink-0 mt-0.5" /><span><strong>Mobile drawer</strong> — full color version on white background</span></li>
+            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-pink-500 flex-shrink-0 mt-0.5" /><span><strong>About page</strong> — large centered version with natural colors</span></li>
+          </ul>
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">Logo rendering rules:</p>
+          <ul className="space-y-2 ml-1">
+            <li className="flex gap-2"><span className="text-gray-500 flex-shrink-0">→</span><span>The logo renders at its natural aspect ratio — never stretched or cropped.</span></li>
+            <li className="flex gap-2"><span className="text-gray-500 flex-shrink-0">→</span><span>On gradient backgrounds (header/sidebar), a CSS <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">brightness-0 invert</code> filter is applied — your logo should be a solid shape for best results.</span></li>
+            <li className="flex gap-2"><span className="text-gray-500 flex-shrink-0">→</span><span>On white backgrounds (drawer, About), it renders with full natural color.</span></li>
+            <li className="flex gap-2"><span className="text-gray-500 flex-shrink-0">→</span><span>If the file fails to load, the GH gradient placeholder renders automatically — the app never shows a broken image.</span></li>
+          </ul>
+        </div>
+
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">For PWA / APK icon:</p>
+          <p>The current PWA icon is the GH gradient SVG favicon. For a custom logo-based icon on the Android home screen, add a 512×512 PNG version of your logo to <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">public/assets/branding/</code> and add an entry to <code className="text-xs bg-gray-100 px-1 py-0.5 rounded">public/manifest.json</code>:</p>
+          <div className="bg-gray-900 rounded-lg p-3 font-mono text-xs text-green-400 overflow-x-auto">
+            <p>{"{"}</p>
+            <p>{`  "src": "/assets/branding/logo-512.png",`}</p>
+            <p>{`  "sizes": "512x512",`}</p>
+            <p>{`  "type": "image/png",`}</p>
+            <p>{`  "purpose": "any maskable"`}</p>
+            <p>{"}"}</p>
+          </div>
+        </div>
+
+        <TipBox>The file name is case-sensitive. The app expects exactly <code className="bg-amber-100 text-amber-800 text-xs px-1 py-0.5 rounded">logo.PNG</code> (uppercase .PNG extension). Placing a file named <code className="bg-amber-100 text-amber-800 text-xs px-1 py-0.5 rounded">logo.png</code> (lowercase) will not work on case-sensitive file systems.</TipBox>
+      </div>
+    ),
+  },
+];
+
 const TROUBLESHOOTING = [
   {
     q: "The Analyze Log / Process Diff button does nothing",
@@ -584,6 +793,12 @@ const TROUBLESHOOTING = [
 export default function Help() {
   const [search, setSearch] = useState("");
   const searchLower = search.toLowerCase();
+
+  const filteredInstallSections = INSTALL_SECTIONS.filter(
+    (s) =>
+      !search ||
+      s.label.toLowerCase().includes(searchLower)
+  );
 
   const filteredSections = SECTIONS.filter(
     (s) =>
@@ -658,6 +873,29 @@ export default function Help() {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
+
+      {/* Install & Mobile */}
+      {filteredInstallSections.length > 0 && (
+        <div>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">About & Install</h2>
+          <Accordion type="multiple" className="space-y-2">
+            {filteredInstallSections.map((section) => (
+              <AccordionItem
+                key={section.id}
+                value={section.id}
+                className="border border-gray-100 rounded-xl bg-white shadow-sm overflow-hidden"
+              >
+                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-gray-50 [&[data-state=open]]:bg-gray-50">
+                  <SectionHeader icon={section.icon} title={section.label} color={section.color} />
+                </AccordionTrigger>
+                <AccordionContent className="px-4 pb-5 pt-1 border-t border-gray-100">
+                  {section.content}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      )}
 
       {/* Module Reference */}
       {filteredSections.length > 0 && (
